@@ -1,0 +1,40 @@
+name: Build Chinese KOReader Kindle HF
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MAKEFLAGS: "PARALLEL_JOBS=3 OUTPUT_DIR=build"
+
+jobs:
+  kindlehf:
+    name: Chinese KOReader - Kindle Oasis
+    runs-on: ubuntu-latest
+    container:
+      image: koreader/kokindle:latest
+    env:
+      BASH_ENV: /home/ko/.bashrc
+      TARGET: kindlehf
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch submodules
+        run: make fetchthirdparty
+
+      - name: Build
+        run: make TARGET=kindlehf
+
+      - name: Package
+        run: make TARGET=kindlehf update
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chinese-KOReader-KindleHF
+          path: koreader-kindlehf-*.zip
+          if-no-files-found: error
